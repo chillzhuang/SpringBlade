@@ -18,8 +18,7 @@ package org.springblade.modules.system.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -42,7 +41,7 @@ public class RoleScope implements Serializable {
 	/**
 	 * 主键
 	 */
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	private Long id;
@@ -56,14 +55,14 @@ public class RoleScope implements Serializable {
 	/**
 	 * 权限id
 	 */
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	@Schema(description = "权限id")
 	private Long scopeId;
 
 	/**
 	 * 角色id
 	 */
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	@Schema(description = "角色id")
 	private Long roleId;
 

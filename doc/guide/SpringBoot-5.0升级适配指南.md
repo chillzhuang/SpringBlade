@@ -122,7 +122,7 @@ find . -name '*.java' -not -path '*/target/*' -exec sed -i '' \
 改用 springdoc 原生 UI 后,放行其静态资源并更新数据库里的接口文档菜单地址:
 
 - **应用放行**(`src/main/java/org/springblade/common/config/BladeConfiguration.java`):`excludePathPatterns` 新增 springdoc 三件套 `/v3/api-docs/**`、`/swagger-ui/**`、`/swagger-ui.html`,并删掉 knife4j / springfox 旧路径 `/doc.html`、`/swagger-resources/**`(这三项同时也由框架默认清单 `SecureRegistry.defaultExcludePatterns` 覆盖,此处显式声明便于自查,二者叠加不冲突)。
-- **接口文档菜单**(`doc/sql/blade.mysql.all.create.sql`):`blade_menu` 里「接口文档」菜单地址由 `http://localhost/doc.html` 改为 `http://localhost/swagger-ui.html`;已初始化的库执行升级脚本 `doc/sql/blade.mysql.upgrade.4.10.0.to.5.0.0.sql`(内含该 `UPDATE`,以旧值为条件、可重复执行)。
+- **接口文档菜单**(`doc/sql/blade.mysql.all.create.sql`):`blade_menu` 里「接口文档」菜单地址由 `http://localhost/doc.html` 改为 `http://localhost/swagger-ui.html`;已初始化的库执行 `UPDATE blade_menu SET path = 'http://localhost/swagger-ui.html' WHERE path = 'http://localhost/doc.html';`(以旧值为条件、可重复执行)。
 
 ---
 

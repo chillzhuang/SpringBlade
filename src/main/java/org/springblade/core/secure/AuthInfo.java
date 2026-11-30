@@ -15,8 +15,7 @@
  */
 package org.springblade.core.secure;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -35,7 +34,7 @@ public class AuthInfo {
 	@Schema(description = "刷新令牌")
 	private String refreshToken;
 	@Schema(description = "用户ID")
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long userId;
 	@Schema(description = "租户ID")
 	private String tenantId;

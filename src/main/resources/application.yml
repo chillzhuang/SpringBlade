@@ -142,8 +142,6 @@ blade:
   token:
     #使用 @org.springblade.test.SignKeyGenerator 获取
     sign-key: ${BLADE_TOKEN_SIGN_KEY}
-    #使用 @org.springblade.test.SignKeyGenerator 获取
-    aes-key: ${BLADE_TOKEN_CRYPTO_KEY}
   #jackson配置
   jackson:
     #null自动转空值

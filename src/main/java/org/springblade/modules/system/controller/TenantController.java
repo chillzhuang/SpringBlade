@@ -130,10 +130,10 @@ public class TenantController extends BladeController {
 	@GetMapping("/info")
 	@Operation(summary = "配置信息", description = "传入domain")
 	public R<Kv> info(String domain) {
-		Tenant tenant = tenantService.getOne(Wrappers.<Tenant>query().lambda().eq(Tenant::getDomain, domain));
+		Tenant tenant = tenantService.getOne(Wrappers.<Tenant>query().lambda().eq(Tenant::getDomainUrl, domain));
 		Kv kv = Kv.init();
 		if (tenant != null) {
-			kv.set("tenantId", tenant.getTenantId()).set("domain", tenant.getDomain());
+			kv.set("tenantId", tenant.getTenantId()).set("domain", tenant.getDomainUrl());
 		}
 		return R.data(kv);
 	}

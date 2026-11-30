@@ -7,10 +7,10 @@
     <groupId>org.springblade</groupId>
     <artifactId>SpringBlade</artifactId>
     <packaging>jar</packaging>
-    <version>5.0.2</version>
+    <version>5.1.0</version>
 
     <properties>
-        <blade.tool.version>5.0.2</blade.tool.version>
+        <blade.tool.version>5.1.0</blade.tool.version>
 
         <java.version>21</java.version>
         <maven.plugin.version>3.15.0</maven.plugin.version>
@@ -114,7 +114,7 @@
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
-                    <version>4.1.0</version>
+                    <version>4.1.3</version>
                     <configuration>
                         <finalName>${project.build.finalName}</finalName>
                     </configuration>
@@ -153,14 +153,18 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Jackson 3 封禁门禁：将本工程直连依赖引入的 Jackson 3 转为构建期失败 -->
+            <!--
+                序列化管线门禁：业务序列化由 Jackson 3 承载，封禁的是 Jackson 2 的自动配置模块而非其库本身。
+                该模块会注册第二个映射器 Bean，使按类型注入取到未经框架定制的实例；
+                com.fasterxml.jackson 系的库仍供中间件使用，不在封禁范围
+            -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
                 <version>${maven.enforcer.version}</version>
                 <executions>
                     <execution>
-                        <id>ban-jackson-3</id>
+                        <id>ban-jackson2-autoconfigure</id>
                         <goals>
                             <goal>enforce</goal>
                         </goals>
@@ -168,12 +172,12 @@
                             <rules>
                                 <bannedDependencies>
                                     <excludes>
-                                        <exclude>tools.jackson*</exclude>
-                                        <exclude>org.springframework.boot:spring-boot-jackson</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-jackson2</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-jackson2-test</exclude>
                                     </excludes>
                                     <message>
-                                        检测到 Jackson 3 进入依赖树，与 SpringBlade 锁定的 Jackson 2 管线冲突。
-                                        定位：mvn dependency:tree -Dincludes='tools.jackson*' 并对引入方补 spring-boot-jackson 排除；放行：-Denforcer.skip=true
+                                        检测到 spring-boot-jackson2 进入依赖树，会与 SpringBlade 的 Jackson 3 主管线形成两个映射器 Bean。
+                                        定位：mvn dependency:tree -Dincludes='org.springframework.boot:spring-boot-jackson2' 并对引入方补充排除；放行：-Denforcer.skip=true
                                     </message>
                                 </bannedDependencies>
                             </rules>

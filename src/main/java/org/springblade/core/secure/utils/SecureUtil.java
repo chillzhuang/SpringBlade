@@ -26,6 +26,7 @@ import org.springblade.core.secure.BladeUser;
 import org.springblade.core.secure.TokenInfo;
 import org.springblade.core.secure.constant.SecureConstant;
 import org.springblade.core.secure.exception.SecureException;
+import org.springblade.core.secure.props.BladeAuthProperties;
 import org.springblade.core.secure.props.BladeTokenProperties;
 import org.springblade.core.secure.provider.IClientDetails;
 import org.springblade.core.secure.provider.IClientDetailsService;
@@ -57,6 +58,7 @@ public class SecureUtil {
 	private final static Integer AUTH_LENGTH = TokenConstant.AUTH_LENGTH;
 	private static IClientDetailsService CLIENT_DETAILS_SERVICE;
 	private static BladeTokenProperties TOKEN_PROPERTIES;
+	private static BladeAuthProperties AUTH_PROPERTIES;
 	private static String BASE64_SECURITY;
 
 
@@ -82,6 +84,18 @@ public class SecureUtil {
 			TOKEN_PROPERTIES = SpringUtil.getBean(BladeTokenProperties.class);
 		}
 		return TOKEN_PROPERTIES;
+	}
+
+	/**
+	 * 获取认证密钥配置
+	 *
+	 * @return authProperties
+	 */
+	private static BladeAuthProperties getAuthProperties() {
+		if (AUTH_PROPERTIES == null) {
+			AUTH_PROPERTIES = SpringUtil.getBean(BladeAuthProperties.class);
+		}
+		return AUTH_PROPERTIES;
 	}
 
 	/**
@@ -365,8 +379,9 @@ public class SecureUtil {
 		if (isBearer(auth)) {
 			return auth.substring(AUTH_LENGTH);
 		}
+		// crypto 前缀的令牌由前端以认证公钥加密，与登录密码共用同一套 SM2 密钥
 		if (isCrypto(auth)) {
-			return AesUtil.decryptFormBase64ToString(auth.substring(AUTH_LENGTH), getTokenProperties().getAesKey());
+			return SM2Util.decrypt(auth.substring(AUTH_LENGTH), getAuthProperties().getPublicKey(), getAuthProperties().getPrivateKey());
 		}
 		return null;
 	}
