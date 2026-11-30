@@ -33,6 +33,7 @@ public interface IApiScopeClient {
 	String API_PREFIX = "/feign/client/api-scope";
 	String PERMISSION_PATH = API_PREFIX + "/permission-path";
 	String PERMISSION_CODE = API_PREFIX + "/permission-code";
+	String PERMISSION_MENU = API_PREFIX + "/permission-menu";
 
 	/**
 	 * 获取接口权限地址
@@ -52,5 +53,15 @@ public interface IApiScopeClient {
 	 */
 	@GetMapping(PERMISSION_CODE)
 	List<String> permissionCode(@RequestParam("permission") String permission, @RequestParam("roleId") String roleId);
+
+	/**
+	 * 获取菜单权限信息
+	 *
+	 * @param permission 菜单编号
+	 * @param roleId     角色id
+	 * @return permissions
+	 */
+	@GetMapping(PERMISSION_MENU)
+	List<String> permissionMenu(@RequestParam("permission") String permission, @RequestParam("roleId") String roleId);
 
 }

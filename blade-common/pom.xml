@@ -23,8 +23,8 @@
             <artifactId>blade-starter-loadbalancer</artifactId>
         </dependency>
         <dependency>
-            <groupId>net.dreamlu</groupId>
-            <artifactId>mica-auto</artifactId>
+            <groupId>org.springblade</groupId>
+            <artifactId>blade-core-auto</artifactId>
             <scope>provided</scope>
         </dependency>
     </dependencies>

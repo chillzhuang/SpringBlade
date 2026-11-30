@@ -12,6 +12,7 @@
         <result column="status" property="status"/>
         <result column="is_deleted" property="isDeleted"/>
         <result column="tenant_name" property="tenantName"/>
+        <result column="domain_url" property="domainUrl"/>
         <result column="linkman" property="linkman"/>
         <result column="contact_number" property="contactNumber"/>
         <result column="address" property="address"/>

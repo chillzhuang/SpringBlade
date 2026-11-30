@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-V5.0.2-blue.svg" alt="Downloads">
+  <img src="https://img.shields.io/badge/Release-V5.1.0-blue.svg" alt="Downloads">
   <img src="https://img.shields.io/badge/JDK-21+-green.svg" alt="Build Status">
   <img src="https://img.shields.io/badge/license-Apache%202-blue.svg" alt="Build Status">
   <img src="https://img.shields.io/badge/Spring%20Cloud-2025.1-blue.svg" alt="Coverage Status">
@@ -37,11 +37,11 @@
 |----------------------|------------|
 | Java                 | 21+        |
 | NodeJS               | 18+        |
-| Spring               | 7.0.8      |
-| Spring Boot          | 4.1.0      |
-| Spring Cloud         | 2025.1.2   |
+| Spring               | 7.0.11     |
+| Spring Boot          | 4.1.3      |
+| Spring Cloud         | 2025.1.5   |
 | Spring Cloud Alibaba | 2025.1.0.0 |
-| Nacos Alibaba        | 3.2.2      |
+| Nacos Alibaba        | 3.2.4      |
 | Mybatis Plus         | 3.5.17     |
 
 ## 工程结构

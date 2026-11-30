@@ -18,8 +18,7 @@ package org.springblade.system.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -44,21 +43,21 @@ public class RoleMenu implements Serializable {
 	 */
 	@Schema(description = "主键")
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long id;
 
 	/**
 	 * 菜单id
 	 */
 	@Schema(description = "菜单id")
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long menuId;
 
 	/**
 	 * 角色id
 	 */
 	@Schema(description = "角色id")
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long roleId;
 
 

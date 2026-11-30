@@ -189,7 +189,7 @@ Entity 基类的选择**直接决定** Service 和 ServiceImpl 的继承方式�
 - **路由直接使用资源路径**（如 `@RequestMapping("/param")`），网关按服务名路由，**无需** `AppConstant` 前缀（与 Boot 版区别点）
 - 统一返回 `R<T>` 响应体（`R.data(...)` / `R.status(...)` / `R.success(...)`）
 - Entity → VO 转换通过 `XxxWrapper.build().entityVO(entity)` / `.pageVO(page)` / `.listVO(list)`
-- 权限控制使用 `@PreAuth(RoleConstant.HAS_ROLE_ADMIN)`（角色级）；**本版本不支持** 菜单级 `@PreAuth(menu = "xxx")`、`@PreAuth(AuthConstant.PERMIT_ALL)` 写法，也不含 ApiScopeHandler 接口权限
+- 角色权限使用 `@PreAuth(RoleConstant.HAS_ROLE_ADMIN)`，菜单权限使用 `@PreAuth(menu = "notice_edit")`。**本版本不支持** `@PreAuth(AuthConstant.PERMIT_ALL)` 写法，也不含 ApiScopeHandler 接口权限
 - 需要跳过 Swagger 展示时使用 `@Hidden`
 
 ### 6.4 Feign Client（Cloud 特有）
@@ -259,14 +259,15 @@ Entity 基类的选择**直接决定** Service 和 ServiceImpl 的继承方式�
 ### 8.2 权限体系
 
 - **角色权限**：`@PreAuth(RoleConstant.HAS_ROLE_ADMIN)`（或自定义 SpEL 表达式）
+- **菜单权限**按 `blade_menu.code` 校验菜单或按钮，多个编码用逗号分隔，命中任一项即可
 - **数据权限**：`blade-starter-datascope` DataScopeHandler，行级过滤，通过 `RoleScope` 配置
-- **本版本不含**：接口权限（ApiScopeHandler）、菜单级权限表达式 `@PreAuth(menu = "xxx")`、`@PreAuth(AuthConstant.PERMIT_ALL)` 通配放行
+- **本版本不含**：接口权限（ApiScopeHandler）、`@PreAuth(AuthConstant.PERMIT_ALL)` 通配放行
 - 接口放行请在 Nacos `blade.secure.skip-url` 中配置 URL 通配，或在 `blade-gateway` 的 `AuthFilter` 白名单中配置
 
 ### 8.3 登录与 Token
 
 - 登录密码使用 **SM2 国密**加解密（`blade.auth.public-key` / `blade.auth.private-key`，由 `blade-auth` 模块的 `Sm2KeyGenerator` 生成）
-- Token 使用 JWT 签名（`blade.token.sign-key`）+ 可选 AES 加密（`blade.token.aes-key`）
+- Token 使用 JWT 签名（`blade.token.sign-key`），`crypto` 前缀的令牌头以 SM2 公钥加密、网关与服务以私钥解密
 - 多 Granter 支持（`blade-auth/granter/`）：`PasswordTokenGranter`、`CaptchaTokenGranter`、`RefreshTokenGranter`、`SocialTokenGranter`
 - **网关统一鉴权**：`blade-gateway/filter/AuthFilter` 作为 `GlobalFilter` 验证 JWT，下游服务通过 `exchange attributes` 透传用户上下文
 - 获取当前用户：`SecureUtil.getUser()` / `SecureUtil.getUserId()` / `SecureUtil.getTenantId()` / `SecureUtil.isAdministrator()`
@@ -345,7 +346,6 @@ mvn clean package -DskipTests -pl blade-service/blade-system -am  # 只打包 sy
 BLADE_OAUTH2_PUBLIC_KEY    # SM2 公钥
 BLADE_OAUTH2_PRIVATE_KEY   # SM2 私钥
 BLADE_TOKEN_SIGN_KEY       # JWT 签名密钥
-BLADE_TOKEN_CRYPTO_KEY     # Token AES 加密密钥
 ```
 
 ### 11.5 服务端口（默认）

@@ -16,8 +16,8 @@
 
 package org.springblade.gateway.handler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.RequiredArgsConstructor;
 import org.springblade.gateway.provider.ResponseProvider;
 import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
@@ -43,7 +43,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ErrorExceptionHandler implements ErrorWebExceptionHandler {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
 	@Override
 	public Mono<Void> handle(ServerWebExchange exchange, Throwable ex) {
@@ -67,8 +67,8 @@ public class ErrorExceptionHandler implements ErrorWebExceptionHandler {
 					status = response.getStatusCode().value();
 				}
 				Map<String, Object> result = ResponseProvider.response(status, this.buildMessage(request, ex));
-				return bufferFactory.wrap(objectMapper.writeValueAsBytes(result));
-			} catch (JsonProcessingException e) {
+				return bufferFactory.wrap(jsonMapper.writeValueAsBytes(result));
+			} catch (JacksonException e) {
 				return bufferFactory.wrap(new byte[0]);
 			}
 		}));

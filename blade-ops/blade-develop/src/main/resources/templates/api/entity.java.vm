@@ -35,7 +35,7 @@ package $!{package.Entity};
 
 #foreach($pkg in $!{table.importPackages})
 #if($useTenantEntity && $!{pkg} == "org.springblade.core.mp.base.BaseEntity")
-import org.springblade.core.mp.base.TenantEntity;
+import org.springblade.core.tenant.mp.TenantEntity;
 #elseif($!{pkg} == "java.io.Serializable" && $!{superEntityClass} && !$!{activeRecord})
 ## 继承父类时不直接实现 Serializable，跳过强制注入的导入
 #elseif(!$hasKeyField && ($!{pkg} == "com.baomidou.mybatisplus.annotation.IdType" || $!{pkg} == "com.baomidou.mybatisplus.annotation.TableId"))
@@ -45,8 +45,7 @@ import $!{pkg};
 #end
 #end
 #if($hasLongKey)
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 #end
 #if($!{entityLombokModel})
 import lombok.Data;
@@ -111,7 +110,7 @@ public class $!{entity} implements Serializable {
 	@TableId("$!{field.name}")
 #end
 #if($!{field.propertyType} == "Long")
-	@JsonSerialize(using = ToStringSerializer.class)
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 #end
 ## 普通字段
 #elseif($!{field.fill})

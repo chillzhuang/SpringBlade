@@ -15,8 +15,8 @@
  */
 package org.springblade.gateway.filter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -81,7 +81,7 @@ public class InnerFilter implements GlobalFilter, Ordered {
 
 	private static final String PARENT_SEGMENT = "..";
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
 	@NonNull
 	@Override
@@ -171,8 +171,8 @@ public class InnerFilter implements GlobalFilter, Ordered {
 		resp.getHeaders().add("Content-Type", "application/json;charset=UTF-8");
 		String result = "";
 		try {
-			result = objectMapper.writeValueAsString(ResponseProvider.response(HttpStatus.FORBIDDEN.value(), MSG_INNER_FORBIDDEN));
-		} catch (JsonProcessingException e) {
+			result = jsonMapper.writeValueAsString(ResponseProvider.response(HttpStatus.FORBIDDEN.value(), MSG_INNER_FORBIDDEN));
+		} catch (JacksonException e) {
 			log.error(e.getMessage(), e);
 		}
 		DataBuffer buffer = resp.bufferFactory().wrap(result.getBytes(StandardCharsets.UTF_8));

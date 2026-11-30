@@ -15,188 +15,81 @@
  */
 package org.springblade.gateway.utils;
 
-import lombok.SneakyThrows;
+import org.bouncycastle.asn1.gm.GMNamedCurves;
+import org.bouncycastle.asn1.x9.X9ECParameters;
+import org.bouncycastle.crypto.engines.SM2Engine;
+import org.bouncycastle.crypto.params.ECDomainParameters;
+import org.bouncycastle.crypto.params.ECPrivateKeyParameters;
+import org.bouncycastle.util.encoders.Hex;
 import org.jspecify.annotations.Nullable;
-import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.Charset;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
- * JwtCrypto
+ * 令牌头 SM2 解密：crypto 前缀的令牌由前端以认证公钥加密，网关以私钥还原后再做 JWT 校验，
+ * 与登录密码共用同一套密钥。密文为 hex 串，按 C1C2C3 顺序；前端省略未压缩点标识 04，解密前补齐
  *
  * @author Chill
  */
 public class JwtCrypto {
 
-	public static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
-	public static final String BLADE_CRYPTO_AES_KEY = "blade.token.aes-key";
+	public static final String BLADE_AUTH_PUBLIC_KEY = "blade.auth.public-key";
+	public static final String BLADE_AUTH_PRIVATE_KEY = "blade.auth.private-key";
 
-
+	private static final String ENCRYPT_PREFIX = "04";
 	/**
-	 * Base64加密
-	 *
-	 * @param content    文本内容
-	 * @param aesTextKey 文本密钥
-	 * @return {String}
+	 * 密文形态：可省 04 前缀，C1 与 C3 固定 96 字节，C2 至少 1 字节
 	 */
-	public static String encryptToString(String content, String aesTextKey) {
-		return Base64.getEncoder().encodeToString(encrypt(content, aesTextKey));
+	private static final Pattern CIPHER_PATTERN = Pattern.compile("^(?:04)?[0-9a-fA-F]{194,}$");
+	private static final ECDomainParameters DOMAIN_PARAMS;
+
+	static {
+		X9ECParameters spec = GMNamedCurves.getByName("sm2p256v1");
+		DOMAIN_PARAMS = new ECDomainParameters(spec.getCurve(), spec.getG(), spec.getN(), spec.getH());
 	}
 
 	/**
-	 * Base64加密
+	 * 解密令牌
 	 *
-	 * @param content    内容
-	 * @param aesTextKey 文本密钥
-	 * @return {String}
-	 */
-	public static String encryptToString(byte[] content, String aesTextKey) {
-		return Base64.getEncoder().encodeToString(encrypt(content, aesTextKey));
-	}
-
-	/**
-	 * 加密
-	 *
-	 * @param content    文本内容
-	 * @param aesTextKey 文本密钥
-	 * @return byte[]
-	 */
-	public static byte[] encrypt(String content, String aesTextKey) {
-		return encrypt(content.getBytes(DEFAULT_CHARSET), aesTextKey);
-	}
-
-	/**
-	 * 加密
-	 *
-	 * @param content    文本内容
-	 * @param charset    编码
-	 * @param aesTextKey 文本密钥
-	 * @return byte[]
-	 */
-	public static byte[] encrypt(String content, Charset charset, String aesTextKey) {
-		return encrypt(content.getBytes(charset), aesTextKey);
-	}
-
-	/**
-	 * 加密
-	 *
-	 * @param content    内容
-	 * @param aesTextKey 文本密钥
-	 * @return byte[]
-	 */
-	public static byte[] encrypt(byte[] content, String aesTextKey) {
-		return encrypt(content, Objects.requireNonNull(aesTextKey).getBytes(DEFAULT_CHARSET));
-	}
-
-	/**
-	 * Base64解密
-	 *
-	 * @param content    文本内容
-	 * @param aesTextKey 文本密钥
-	 * @return {String}
+	 * @param cipherHex  密文
+	 * @param publicKey  公钥
+	 * @param privateKey 私钥
+	 * @return 令牌，密钥缺失或密文无效时为空
 	 */
 	@Nullable
-	public static String decryptToString(@Nullable String content, @Nullable String aesTextKey) {
-		if (!StringUtils.hasText(content) || !StringUtils.hasText(aesTextKey)) {
+	public static String decryptToString(@Nullable String cipherHex, @Nullable String publicKey, @Nullable String privateKey) {
+		if (!StringUtils.hasText(publicKey) || !StringUtils.hasText(privateKey) || !isCipherText(cipherHex)) {
 			return null;
 		}
-		byte[] hexBytes = decrypt(Base64.getDecoder().decode(content.getBytes(DEFAULT_CHARSET)), aesTextKey);
-		return new String(hexBytes, DEFAULT_CHARSET);
-	}
-
-
-	/**
-	 * 解密
-	 *
-	 * @param content    内容
-	 * @param aesTextKey 文本密钥
-	 * @return byte[]
-	 */
-	public static byte[] decrypt(byte[] content, String aesTextKey) {
-		return decrypt(content, Objects.requireNonNull(aesTextKey).getBytes(DEFAULT_CHARSET));
-	}
-
-
-	/**
-	 * 解密
-	 *
-	 * @param content 内容
-	 * @param aesKey  密钥
-	 * @return byte[]
-	 */
-	public static byte[] encrypt(byte[] content, byte[] aesKey) {
-		return aes(Pkcs7Encoder.encode(content), aesKey, Cipher.ENCRYPT_MODE);
-	}
-
-	/**
-	 * 加密
-	 *
-	 * @param encrypted 内容
-	 * @param aesKey    密钥
-	 * @return byte[]
-	 */
-	public static byte[] decrypt(byte[] encrypted, byte[] aesKey) {
-		return Pkcs7Encoder.decode(aes(encrypted, aesKey, Cipher.DECRYPT_MODE));
-	}
-
-	/**
-	 * ase加密
-	 *
-	 * @param encrypted 内容
-	 * @param aesKey    密钥
-	 * @param mode      模式
-	 * @return byte[]
-	 */
-	@SneakyThrows
-	private static byte[] aes(byte[] encrypted, byte[] aesKey, int mode) {
-		Assert.isTrue(aesKey.length == 32, "IllegalAesKey, aesKey's length must be 32");
-		Cipher cipher = Cipher.getInstance("AES/CBC/NoPadding");
-		SecretKeySpec keySpec = new SecretKeySpec(aesKey, "AES");
-		IvParameterSpec iv = new IvParameterSpec(Arrays.copyOfRange(aesKey, 0, 16));
-		cipher.init(mode, keySpec, iv);
-		return cipher.doFinal(encrypted);
-	}
-
-	/**
-	 * 提供基于PKCS7算法的加解密接口.
-	 */
-	private static class Pkcs7Encoder {
-		private static final int BLOCK_SIZE = 32;
-
-		private static byte[] encode(byte[] src) {
-			int count = src.length;
-			// 计算需要填充的位数
-			int amountToPad = BLOCK_SIZE - (count % BLOCK_SIZE);
-			// 获得补位所用的字符
-			byte pad = (byte) (amountToPad & 0xFF);
-			byte[] pads = new byte[amountToPad];
-			for (int index = 0; index < amountToPad; index++) {
-				pads[index] = pad;
-			}
-			int length = count + amountToPad;
-			byte[] dest = new byte[length];
-			System.arraycopy(src, 0, dest, 0, count);
-			System.arraycopy(pads, 0, dest, count, amountToPad);
-			return dest;
+		// 私钥是无符号整数，最高位为 1 的标准 32 字节编码按有符号解析会得到负数
+		ECPrivateKeyParameters key = new ECPrivateKeyParameters(new BigInteger(1, Hex.decode(privateKey)), DOMAIN_PARAMS);
+		// 以 04 开头的密文无法区分是未压缩点标识还是省略标识后恰为 04 的 x 坐标首字节，先按前者解密，失败再按后者补齐重试
+		boolean prefixed = StringUtils.startsWithIgnoreCase(cipherHex, ENCRYPT_PREFIX);
+		String token = decrypt(prefixed ? cipherHex : ENCRYPT_PREFIX + cipherHex, key);
+		if (token == null && prefixed) {
+			token = decrypt(ENCRYPT_PREFIX + cipherHex, key);
 		}
+		return StringUtils.hasText(token) ? token : null;
+	}
 
-		private static byte[] decode(byte[] decrypted) {
-			int pad = decrypted[decrypted.length - 1];
-			if (pad < 1 || pad > BLOCK_SIZE) {
-				pad = 0;
-			}
-			if (pad > 0) {
-				return Arrays.copyOfRange(decrypted, 0, decrypted.length - pad);
-			}
-			return decrypted;
+	@Nullable
+	private static String decrypt(String cipherHex, ECPrivateKeyParameters key) {
+		byte[] cipher = Hex.decode(cipherHex);
+		try {
+			SM2Engine engine = new SM2Engine(SM2Engine.Mode.C1C2C3);
+			engine.init(false, key);
+			return new String(engine.processBlock(cipher, 0, cipher.length), StandardCharsets.UTF_8);
+		} catch (Exception decryptException) {
+			// 密文来自客户端，C3 校验不符、C1 非法等任何解密失败均按无效密文处理
+			return null;
 		}
 	}
+
+	private static boolean isCipherText(@Nullable String cipherHex) {
+		return cipherHex != null && cipherHex.length() % 2 == 0 && CIPHER_PATTERN.matcher(cipherHex).matches();
+	}
+
 }

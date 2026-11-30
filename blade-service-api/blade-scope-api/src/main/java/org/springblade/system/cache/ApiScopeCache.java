@@ -35,6 +35,8 @@ public class ApiScopeCache {
 
 	private static final String SCOPE_CACHE_CODE = "apiScope:code:";
 
+	private static final String SCOPE_CACHE_MENU = "apiScope:menu:";
+
 	private static IApiScopeClient apiScopeClient;
 
 	private static IApiScopeClient getApiScopeClient() {
@@ -71,6 +73,22 @@ public class ApiScopeCache {
 		if (permissions == null) {
 			permissions = getApiScopeClient().permissionCode(permission, roleId);
 			CacheUtil.put(SYS_CACHE, SCOPE_CACHE_CODE, permission + StringPool.COLON + roleId, permissions);
+		}
+		return permissions;
+	}
+
+	/**
+	 * 获取菜单权限信息
+	 *
+	 * @param permission 菜单编号
+	 * @param roleId     角色id
+	 * @return permissions
+	 */
+	public static List<String> permissionMenu(String permission, String roleId) {
+		List<String> permissions = CacheUtil.get(SYS_CACHE, SCOPE_CACHE_MENU, permission + StringPool.COLON + roleId, List.class);
+		if (permissions == null) {
+			permissions = getApiScopeClient().permissionMenu(permission, roleId);
+			CacheUtil.put(SYS_CACHE, SCOPE_CACHE_MENU, permission + StringPool.COLON + roleId, permissions);
 		}
 		return permissions;
 	}

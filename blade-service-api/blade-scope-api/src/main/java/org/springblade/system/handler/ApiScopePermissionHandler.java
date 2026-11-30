@@ -59,4 +59,15 @@ public class ApiScopePermissionHandler implements IPermissionHandler {
 		return codes != null && !codes.isEmpty();
 	}
 
+	@Override
+	public boolean hasMenu(String permission) {
+		HttpServletRequest request = WebUtil.getRequest();
+		BladeUser user = AuthUtil.getUser();
+		if (request == null || user == null) {
+			return false;
+		}
+		List<String> codes = permissionMenu(permission, user.getRoleId());
+		return codes != null && !codes.isEmpty();
+	}
+
 }

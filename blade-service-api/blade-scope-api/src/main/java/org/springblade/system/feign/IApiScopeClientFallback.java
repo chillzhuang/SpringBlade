@@ -35,4 +35,10 @@ public class IApiScopeClientFallback implements IApiScopeClient {
 	public List<String> permissionCode(String permission, String roleId) {
 		return null;
 	}
+
+	@Override
+	public List<String> permissionMenu(String permission, String roleId) {
+		return null;
+	}
+
 }
